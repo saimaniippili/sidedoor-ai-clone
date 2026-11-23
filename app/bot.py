@@ -285,6 +285,7 @@ async def run_startup_pipeline(chat_id: str, context: ContextTypes.DEFAULT_TYPE,
         print(f"[Pipeline] Scanning {location} targeting niches: '{niche_1_title}' & '{niche_2_title}'...", flush=True)
 
         # Dual-Tier Search Strategy with dynamic niches:
+        exa_quota_exhausted = False
         # 1. Founder-Centric: Discovers startups via founder names & personal email contacts
         try:
             f_query = f"early-stage AI tech startup founders in {location} {country_tag} {niche_1_keywords} official website email"
@@ -300,6 +301,9 @@ async def run_startup_pipeline(chat_id: str, context: ContextTypes.DEFAULT_TYPE,
                     seen_urls.add(r.url)
                     results.append(r)
         except Exception as fe:
+            err_str = str(fe).lower()
+            if "402" in err_str or "credit" in err_str or "payment" in err_str:
+                exa_quota_exhausted = True
             print(f"[Pipeline] Founder search error for {location} ({niche_1_title}): {fe}", flush=True)
 
         # 2. Company-Centric: Discovers innovative early-stage AI product platforms
@@ -317,7 +321,25 @@ async def run_startup_pipeline(chat_id: str, context: ContextTypes.DEFAULT_TYPE,
                     seen_urls.add(r.url)
                     results.append(r)
         except Exception as ce:
+            err_str = str(ce).lower()
+            if "402" in err_str or "credit" in err_str or "payment" in err_str:
+                exa_quota_exhausted = True
             print(f"[Pipeline] Company search error for {location} ({niche_2_title}): {ce}", flush=True)
+
+        if exa_quota_exhausted and not results:
+            alert_msg = (
+                "⚠️ **Exa Search Credits Exhausted (HTTP 402)**\n\n"
+                "Your Exa AI monthly search limit has been reached, so autonomous startup scouting is currently paused.\n\n"
+                "👉 **How to resume right away:**\n"
+                "1. Grab a new free API key at [dashboard.exa.ai](https://dashboard.exa.ai)\n"
+                "2. Send it here in chat: `/exa <your_new_key>` or paste the key directly!\n\n"
+                "📋 *Tip: You can still view and send already generated drafts using `/pending`, or generate an instant email for any target using `/draft <website_or_email>`!*"
+            )
+            try:
+                await context.bot.send_message(chat_id=chat_id, text=alert_msg, parse_mode="Markdown")
+            except Exception:
+                await context.bot.send_message(chat_id=chat_id, text=alert_msg)
+            return
 
         print(f"[Pipeline] Exa found {len(results)} total candidate startups/founders in {location}", flush=True)
             
@@ -733,6 +755,39 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_id = str(update.message.chat_id)
     text = update.message.text.strip()
     
+    # Check if user sent a new Exa API key (UUID format or /exa <key>)
+    clean_exa = re.sub(r"^/?[eE]xa[:\s]*", "", text).strip()
+    is_uuid = bool(re.match(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$', clean_exa))
+    if text.lower().startswith("/exa") or is_uuid:
+        if not clean_exa or len(clean_exa) < 20:
+            await update.message.reply_text("💡 Please provide a valid Exa key, e.g.: `/exa <your_key>`", parse_mode="Markdown")
+            return
+        try:
+            import httpx
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                r = await client.post(
+                    "https://api.exa.ai/search",
+                    headers={"x-api-key": clean_exa, "Content-Type": "application/json"},
+                    json={"query": "test AI startup", "numResults": 1}
+                )
+                if r.status_code == 200:
+                    config.exa_api_key = clean_exa
+                    await update.message.reply_text(
+                        "🎉 **New Exa API Key Activated!**\n\n"
+                        "Search credits validated successfully.\n"
+                        "🔍 Resuming autonomous startup hunting now...",
+                        parse_mode="Markdown"
+                    )
+                    asyncio.create_task(run_startup_pipeline(chat_id, context, override_limit=True))
+                    return
+                else:
+                    err_detail = r.json().get("error", r.text[:100]) if r.headers.get("content-type", "").startswith("application/json") else r.text[:100]
+                    await update.message.reply_text(f"❌ Exa key test failed (HTTP {r.status_code}): {err_detail}")
+                    return
+        except Exception as e:
+            await update.message.reply_text(f"❌ Error testing Exa key: {e}")
+            return
+
     # Check if user sent a new Hunter API key (40 hex chars or starting with hunter_)
     clean_key = text.strip()
     if (len(clean_key) == 40 and all(c in "0123456789abcdefABCDEF" for c in clean_key)) or clean_key.startswith("hunter_"):
@@ -1099,6 +1154,44 @@ async def handle_pending_command(update: Update, context: ContextTypes.DEFAULT_T
 
 
 
+
+async def handle_exa_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Allows user to inspect or update the EXA_API_KEY directly from Telegram."""
+    chat_id = str(update.message.chat_id)
+    args = context.args
+    if not args:
+        await update.message.reply_text(
+            "🔑 **Exa API Configuration**\n\n"
+            f"Current Key: `{config.exa_api_key[:8]}...`\n\n"
+            "To update your key, send:\n"
+            "`/exa <your_new_key>`",
+            parse_mode="Markdown"
+        )
+        return
+    new_key = args[0].strip()
+    try:
+        import httpx
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            r = await client.post(
+                "https://api.exa.ai/search",
+                headers={"x-api-key": new_key, "Content-Type": "application/json"},
+                json={"query": "test AI startup", "numResults": 1}
+            )
+            if r.status_code == 200:
+                config.exa_api_key = new_key
+                await update.message.reply_text(
+                    "🎉 **New Exa API Key Activated!**\n\n"
+                    "Search credits validated successfully.\n"
+                    "🔍 Resuming startup hunting now...",
+                    parse_mode="Markdown"
+                )
+                asyncio.create_task(run_startup_pipeline(chat_id, context, override_limit=True))
+            else:
+                err_detail = r.json().get("error", r.text[:100]) if r.headers.get("content-type", "").startswith("application/json") else r.text[:100]
+                await update.message.reply_text(f"❌ Exa key test failed (HTTP {r.status_code}): {err_detail}")
+    except Exception as e:
+        await update.message.reply_text(f"❌ Error validating Exa key: {e}")
+
 async def handle_target_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Allows user to inspect or switch active scouting region between Netherlands, Europe, and India."""
     chat_id = str(update.message.chat_id)
@@ -1186,6 +1279,7 @@ def main():
     app.add_handler(CommandHandler("drafts", handle_pending_command))
     app.add_handler(CommandHandler("search", handle_search_command))
     app.add_handler(CommandHandler("draft", handle_draft_command))
+    app.add_handler(CommandHandler("exa", handle_exa_command))
     app.add_handler(CommandHandler("country", handle_target_command))
     app.add_handler(CommandHandler("target", handle_target_command))
     app.add_handler(CommandHandler("location", handle_target_command))
