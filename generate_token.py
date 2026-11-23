@@ -17,19 +17,41 @@ def sync_to_render(token_str: str) -> bool:
         "Authorization": f"Bearer {RENDER_API_KEY}",
         "Content-Type": "application/json"
     }
-    payload = [
-        {"key": "GMAIL_TOKEN_JSON", "value": token_str}
-    ]
     try:
+        # First get existing environment variables so we do NOT overwrite them!
+        get_resp = requests.get(
+            f"https://api.render.com/v1/services/{RENDER_SERVICE_ID}/env-vars",
+            headers=headers,
+            timeout=15.0
+        )
+        existing_vars = []
+        if get_resp.status_code == 200:
+            for item in get_resp.json():
+                ev = item.get("envVar", {})
+                k = ev.get("key")
+                v = ev.get("value")
+                if k and k != "GMAIL_TOKEN_JSON":
+                    existing_vars.append({"key": k, "value": v})
+        
+        # Append updated token
+        existing_vars.append({"key": "GMAIL_TOKEN_JSON", "value": token_str})
+        
         resp = requests.put(
             f"https://api.render.com/v1/services/{RENDER_SERVICE_ID}/env-vars",
             headers=headers,
-            json=payload,
+            json=existing_vars,
             timeout=15.0
         )
         if resp.status_code in (200, 201):
             print("[Sync] SUCCESS! Render environment variable GMAIL_TOKEN_JSON updated.")
-            print("[Sync] Sidedoor bot on Render is restarting with your new credentials!")
+            # Trigger immediate deploy so the container restarts with the new env-var
+            dep_resp = requests.post(
+                f"https://api.render.com/v1/services/{RENDER_SERVICE_ID}/deploys",
+                headers=headers,
+                json={"clearCache": "do_not_clear"},
+                timeout=15.0
+            )
+            print("[Sync] Triggered Render container restart to apply new token!")
             return True
         else:
             print(f"[Sync] Render update returned HTTP {resp.status_code}: {resp.text}")
@@ -59,7 +81,7 @@ def main():
             f.write(token_str)
         print("\n[Local] SUCCESS: token.json created locally!", flush=True)
         
-        # Automatically sync to Render
+        # Automatically sync to Render and trigger restart
         sync_to_render(token_str)
         
         print("\nAll done! You can now send emails via your Telegram bot.", flush=True)
