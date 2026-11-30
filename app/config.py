@@ -24,6 +24,8 @@ class AppConfig(BaseSettings):
     daily_send_limit: int = 50
     dry_run: bool = False
     global_pause: bool = False
+    gmail_sender_email: str = "ippilisaimani40@gmail.com"
+    gmail_app_password: str = ""
     
     # Follow-up Schedule (in days)
     followup_day_1: int = 3

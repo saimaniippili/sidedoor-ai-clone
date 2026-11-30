@@ -73,18 +73,31 @@ class GmailManager:
         return None
 
     @classmethod
+    def get_smtp_config(cls) -> Tuple[Optional[str], Optional[str]]:
+        """Returns (sender_email, app_password) if configured."""
+        try:
+            from app.config import config
+            app_pw = os.environ.get("GMAIL_APP_PASSWORD") or getattr(config, "gmail_app_password", "")
+            sender = os.environ.get("GMAIL_SENDER_EMAIL") or os.environ.get("GMAIL_USER") or getattr(config, "gmail_sender_email", "ippilisaimani40@gmail.com")
+            if app_pw and sender:
+                clean_pw = app_pw.replace(" ", "").strip()
+                if len(clean_pw) >= 12:
+                    return sender.strip(), clean_pw
+        except Exception:
+            pass
+        return None, None
+
+    @classmethod
     def is_authenticated(cls) -> bool:
+        sender, app_pw = cls.get_smtp_config()
+        if sender and app_pw:
+            return True
         creds = cls.get_credentials()
         return creds is not None and creds.valid
 
     @classmethod
     def send_email(cls, to_email: str, subject: str, body: str, thread_id: Optional[str] = None) -> Optional[Dict[str, str]]:
         """Sends an email and returns dict with message_id and thread_id, or None if failed."""
-        creds = cls.get_credentials()
-        if not creds:
-            print("[GmailManager] Cannot send: Gmail is not authorized or token expired.")
-            return None
-        
         # Sanitize and validate recipient address (strictly reject spaces or invalid chars)
         if not to_email:
             print("[GmailManager] Cannot send: to_email is empty.")
@@ -93,6 +106,41 @@ class GmailManager:
         clean_email = to_email.strip().replace(" ", "")
         if not re.match(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$', clean_email):
             print(f"[GmailManager] Cannot send: invalid email address '{to_email}'")
+            return None
+
+        # Priority 1: Gmail App Password (SMTP SSL) — Permanent, never expires
+        sender, app_pw = cls.get_smtp_config()
+        if sender and app_pw:
+            try:
+                import smtplib
+                import uuid
+                msg = EmailMessage()
+                msg.set_content(body)
+                msg["To"] = clean_email
+                msg["From"] = sender
+                msg["Subject"] = subject
+                msg_id = f"<{uuid.uuid4()}@{sender.split('@')[-1]}>"
+                msg["Message-ID"] = msg_id
+                if thread_id:
+                    msg["In-Reply-To"] = thread_id
+                    msg["References"] = thread_id
+                
+                with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15.0) as server:
+                    server.login(sender, app_pw)
+                    server.send_message(msg)
+                    
+                print(f"[GmailManager] Email successfully sent via SMTP to {clean_email}!", flush=True)
+                return {
+                    "message_id": msg_id,
+                    "thread_id": thread_id or msg_id
+                }
+            except Exception as smtp_err:
+                print(f"[GmailManager] SMTP send failed ({smtp_err}). Trying OAuth fallback...", flush=True)
+
+        # Priority 2: Google OAuth2 API
+        creds = cls.get_credentials()
+        if not creds:
+            print("[GmailManager] Cannot send: Neither App Password nor valid OAuth token is configured.")
             return None
             
         try:

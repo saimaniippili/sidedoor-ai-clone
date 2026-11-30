@@ -831,6 +831,36 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_id = str(update.message.chat_id)
     text = update.message.text.strip()
     
+    # Check if user sent a Gmail App Password (/password <key> or /gmail <key> or 16-letter string)
+    clean_pw_input = re.sub(r"^/?[gG]mail[:\s]*|^/?[pP]assword[:\s]*", "", text).strip()
+    is_app_pw = bool(re.match(r'^[a-zA-Z]{4}\s?[a-zA-Z]{4}\s?[a-zA-Z]{4}\s?[a-zA-Z]{4}$', clean_pw_input))
+    if text.lower().startswith("/gmail") or text.lower().startswith("/password") or is_app_pw:
+        clean_code = clean_pw_input.replace(" ", "").strip()
+        if len(clean_code) == 16 and clean_code.isalpha():
+            try:
+                import smtplib
+                sender = os.environ.get("GMAIL_SENDER_EMAIL") or getattr(config, "gmail_sender_email", "ippilisaimani40@gmail.com")
+                with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=8.0) as server:
+                    server.login(sender, clean_code)
+                config.gmail_app_password = clean_code
+                os.environ["GMAIL_APP_PASSWORD"] = clean_code
+                await update.message.reply_text(
+                    f"🎉 **Permanent Gmail App Password Activated!**\n\n"
+                    f"Sender: `{sender}`\n"
+                    f"Status: **Connected & Verified (Never Expires)**\n\n"
+                    f"You will **never** need to re-authorize with `generate_token.py` again! All drafts can now be sent instantly with zero friction.",
+                    parse_mode="Markdown"
+                )
+                return
+            except Exception as login_err:
+                await update.message.reply_text(
+                    f"❌ Gmail App Password verification failed: `{login_err}`\n\n"
+                    f"👉 Please make sure 2-Step Verification is ON, then generate a 16-letter App Password at:\n"
+                    f"https://myaccount.google.com/apppasswords\n"
+                    f"Then send: `/password <your_16_letters>`"
+                )
+                return
+
     # Check if user sent a new Exa API key (UUID format or /exa <key>)
     clean_exa = re.sub(r"^/?[eE]xa[:\s]*", "", text).strip()
     is_uuid = bool(re.match(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$', clean_exa))
@@ -1096,13 +1126,27 @@ async def button_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             # Check Gmail authentication
             if not GmailManager.is_authenticated() and not config.dry_run:
                 try:
-                    await query.answer("⚠️ Gmail is not authorized yet. Draft preserved!", show_alert=True)
+                    await query.answer("⚠️ Gmail authorization needed. Draft preserved!", show_alert=True)
                 except Exception:
                     pass
-                await context.bot.send_message(
-                    chat_id=query.message.chat_id,
-                    text="⚠️ Gmail is not authorized yet. Your draft above has been preserved! Run `python generate_token.py` on your machine to authorize, then click 'Send via Gmail' again."
+                auth_help_msg = (
+                    "⚠️ **Gmail Authorization Required**\n\n"
+                    "Your draft above is **safely preserved**! Google requires authorization to send emails from your inbox (`ippilisaimani40@gmail.com`).\n\n"
+                    "🔐 **Permanent Solution (Never Expires):**\n"
+                    "1. Open [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)\n"
+                    "2. Create an App Password named **Sidedoor**\n"
+                    "3. Send it here in chat: `/password <your_16_letter_code>`\n\n"
+                    "*(Or run `python generate_token.py` locally and sync `token.json`)*\n\n"
+                    "Once added, simply tap **'Send via Gmail'** again to send immediately!"
                 )
+                try:
+                    await context.bot.send_message(
+                        chat_id=query.message.chat_id,
+                        text=auth_help_msg,
+                        parse_mode="Markdown"
+                    )
+                except Exception:
+                    await context.bot.send_message(chat_id=query.message.chat_id, text=auth_help_msg)
                 return
                 
             send_res = GmailManager.send_email(
