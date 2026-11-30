@@ -33,7 +33,9 @@ def get_outreach_records(db: Session):
         
         # Display status
         display_status = out.status or "sent"
-        if out.reply_received_at or out.status == "replied":
+        if out.status == "bounced":
+            display_status = "bounced"
+        elif out.reply_received_at or out.status == "replied":
             display_status = "replied"
         elif display_status == "completed":
             display_status = "completed"
@@ -944,6 +946,12 @@ def get_dashboard_html():
       color: #065f46;
     }
 
+    .status-pill.bounced {
+      border-color: #ef4444;
+      background-color: #fef2f2;
+      color: #b91c1c;
+    }
+
     .status-dot {
       width: 5px;
       height: 5px;
@@ -953,6 +961,10 @@ def get_dashboard_html():
 
     .status-dot.replied {
       background-color: #10b981;
+    }
+
+    .status-dot.bounced {
+      background-color: #ef4444;
     }
 
     .date-text {
@@ -1355,8 +1367,8 @@ def get_dashboard_html():
               <span class="kpi-label">TOTAL EMAILS SENT</span>
               <div class="kpi-icon-box hatch-pattern">&#x2709;</div>
             </div>
-            <div class="kpi-value" id="kpi-total">235</div>
-            <div class="kpi-sub">&uarr; +12% vs last 7 days</div>
+            <div class="kpi-value" id="kpi-total">17</div>
+            <div class="kpi-sub">&uarr; Real-time delivery tracking</div>
           </div>
 
           <div class="kpi-card">
@@ -1373,7 +1385,7 @@ def get_dashboard_html():
               <span class="kpi-label">ACTIVE FOLLOW-UPS</span>
               <div class="kpi-icon-box hatch-pattern">&#x2630;</div>
             </div>
-            <div class="kpi-value" id="kpi-followups">112</div>
+            <div class="kpi-value" id="kpi-followups">17</div>
             <div class="kpi-sub">Day 3 &amp; Day 7 sequences</div>
           </div>
 
@@ -1382,7 +1394,7 @@ def get_dashboard_html():
               <span class="kpi-label">COMPANIES TARGETED</span>
               <div class="kpi-icon-box hatch-pattern">&#x1F3E2;</div>
             </div>
-            <div class="kpi-value" id="kpi-companies">235</div>
+            <div class="kpi-value" id="kpi-companies">18</div>
             <div class="kpi-sub">South India (Hyd, Blr, Chn) &amp; Global</div>
           </div>
         </section>
@@ -1521,9 +1533,9 @@ def get_dashboard_html():
 
             <div class="table-filter-bar">
               <button class="filter-pill-btn active" data-filter="all" onclick="setTableFilter('all', this)">All (<span id="count-all">0</span>)</button>
-              <button class="filter-pill-btn" data-filter="replied" onclick="setTableFilter('replied', this)">Replied (<span id="count-replied">0</span>)</button>
               <button class="filter-pill-btn" data-filter="sent" onclick="setTableFilter('sent', this)">Sent (<span id="count-sent">0</span>)</button>
-              <button class="filter-pill-btn" data-filter="completed" onclick="setTableFilter('completed', this)">Completed (<span id="count-completed">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="replied" onclick="setTableFilter('replied', this)">Replied (<span id="count-replied">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="bounced" onclick="setTableFilter('bounced', this)" style="color:#b91c1c;">Bounced (<span id="count-bounced">0</span>)</button>
             </div>
           </div>
 
@@ -1586,9 +1598,9 @@ def get_dashboard_html():
 
             <div class="table-filter-bar">
               <button class="filter-pill-btn active" data-filter="all" onclick="setOutreachViewFilter('all', this)">All Outreaches (<span id="ov-count-all">0</span>)</button>
-              <button class="filter-pill-btn" data-filter="replied" onclick="setOutreachViewFilter('replied', this)">💬 Replied (<span id="ov-count-replied">0</span>)</button>
               <button class="filter-pill-btn" data-filter="sent" onclick="setOutreachViewFilter('sent', this)">📬 Sent (<span id="ov-count-sent">0</span>)</button>
-              <button class="filter-pill-btn" data-filter="completed" onclick="setOutreachViewFilter('completed', this)">✅ Completed (<span id="ov-count-completed">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="replied" onclick="setOutreachViewFilter('replied', this)">💬 Replied (<span id="ov-count-replied">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="bounced" onclick="setOutreachViewFilter('bounced', this)" style="color:#b91c1c;">⚠️ Bounced (<span id="ov-count-bounced">0</span>)</button>
               <button class="filter-pill-btn" onclick="exportCSV()" style="background: var(--text-main); color: var(--canvas); border-color: var(--text-main);">📥 Export CSV</button>
             </div>
           </div>
@@ -2082,38 +2094,42 @@ def get_dashboard_html():
     // Update KPIs & Analytics Charts
     function updateDashboardMetrics() {
       const total = outreachData.length;
+      const bounced = outreachData.filter(r => r.status === 'bounced').length;
       const replied = outreachData.filter(r => r.status === 'replied' || r.reply_received_at).length;
       const completed = outreachData.filter(r => r.status === 'completed').length;
-      const inProgress = total - completed - replied;
+      const sent = outreachData.filter(r => r.status === 'sent' || (r.status && r.status.startsWith('followup_'))).length;
+      const totalDelivered = sent + completed + replied;
       const uniqueComp = new Set(outreachData.map(r => r.domain)).size;
-      const rate = total > 0 ? ((replied / total) * 100).toFixed(1) : "0.0";
+      const rate = totalDelivered > 0 ? ((replied / totalDelivered) * 100).toFixed(1) : "0.0";
 
-      // KPI Numbers
-      document.getElementById('kpi-total').innerText = total || 235;
+      // KPI Numbers (Accurate Live Counts Only)
+      document.getElementById('kpi-total').innerText = totalDelivered;
       document.getElementById('kpi-replies').innerText = replied;
-      document.getElementById('kpi-rate').innerText = `${rate}% response rate`;
-      document.getElementById('kpi-followups').innerText = inProgress > 0 ? inProgress : 112;
-      document.getElementById('kpi-companies').innerText = uniqueComp || 235;
+      document.getElementById('kpi-rate').innerText = `${rate}% response rate${bounced > 0 ? ` (${bounced} bounced)` : ''}`;
+      document.getElementById('kpi-followups').innerText = sent;
+      document.getElementById('kpi-companies').innerText = uniqueComp;
 
       // Filter Counts on Dashboard
       document.getElementById('count-all').innerText = total;
+      document.getElementById('count-sent').innerText = sent;
       document.getElementById('count-replied').innerText = replied;
-      document.getElementById('count-sent').innerText = total - replied - completed;
-      document.getElementById('count-completed').innerText = completed;
+      const cb = document.getElementById('count-bounced');
+      if (cb) cb.innerText = bounced;
 
       // Filter Counts on Outreaches View
       const ovAll = document.getElementById('ov-count-all');
       if (ovAll) {
         ovAll.innerText = total;
         document.getElementById('ov-count-replied').innerText = replied;
-        document.getElementById('ov-count-sent').innerText = total - replied - completed;
-        document.getElementById('ov-count-completed').innerText = completed;
+        document.getElementById('ov-count-sent').innerText = sent;
+        const ovb = document.getElementById('ov-count-bounced');
+        if (ovb) ovb.innerText = bounced;
       }
 
       // Donut Chart Progress
-      const pct = total > 0 ? Math.round((completed / total) * 100) : 52;
+      const pct = totalDelivered > 0 ? Math.round((completed / totalDelivered) * 100) : 0;
       document.getElementById('circlePctText').innerText = `${pct}%`;
-      document.getElementById('circleFractionText').innerText = `${completed} / ${total}`;
+      document.getElementById('circleFractionText').innerText = `${completed} / ${totalDelivered}`;
       
       const circumference = 2 * Math.PI * 45; // ~282.7
       const offset = circumference - (pct / 100) * circumference;
@@ -2123,7 +2139,7 @@ def get_dashboard_html():
       }
 
       document.getElementById('legend-completed').innerText = `Completed (${completed})`;
-      document.getElementById('legend-progress').innerText = `In Progress (${inProgress > 0 ? inProgress : 112})`;
+      document.getElementById('legend-progress').innerText = `Active (${sent})`;
       document.getElementById('legend-replied').innerText = `Replied (${replied})`;
     }
 
@@ -2144,8 +2160,9 @@ def get_dashboard_html():
       const query = (document.getElementById('tableSearch').value || '').toLowerCase().trim();
 
       const filtered = outreachData.filter(r => {
+        if (currentFilter === 'bounced' && r.status !== 'bounced') return false;
         if (currentFilter === 'replied' && (r.status !== 'replied' && !r.reply_received_at)) return false;
-        if (currentFilter === 'sent' && (r.status === 'completed' || r.status === 'replied')) return false;
+        if (currentFilter === 'sent' && (r.status !== 'sent' && !(r.status && r.status.startsWith('followup_')))) return false;
         if (currentFilter === 'completed' && r.status !== 'completed') return false;
 
         if (query) {
@@ -2181,8 +2198,9 @@ def get_dashboard_html():
       const query = (document.getElementById('outreachViewSearch').value || '').toLowerCase().trim();
 
       const filtered = outreachData.filter(r => {
+        if (currentOvFilter === 'bounced' && r.status !== 'bounced') return false;
         if (currentOvFilter === 'replied' && (r.status !== 'replied' && !r.reply_received_at)) return false;
-        if (currentOvFilter === 'sent' && (r.status === 'completed' || r.status === 'replied')) return false;
+        if (currentOvFilter === 'sent' && (r.status !== 'sent' && !(r.status && r.status.startsWith('followup_')))) return false;
         if (currentOvFilter === 'completed' && r.status !== 'completed') return false;
 
         if (query) {
@@ -2208,7 +2226,9 @@ def get_dashboard_html():
         const initial = (r.company_name || r.domain || 'C').charAt(0).toUpperCase();
         
         let statusBadge = `<span class="status-pill"><span class="status-dot"></span> SENT</span>`;
-        if (r.status === 'replied' || r.reply_received_at) {
+        if (r.status === 'bounced') {
+          statusBadge = `<span class="status-pill bounced"><span class="status-dot bounced"></span> BOUNCED</span>`;
+        } else if (r.status === 'replied' || r.reply_received_at) {
           statusBadge = `<span class="status-pill replied"><span class="status-dot replied"></span> REPLIED</span>`;
         } else if (r.status === 'completed') {
           statusBadge = `<span class="status-pill"><span class="status-dot"></span> COMPLETED</span>`;

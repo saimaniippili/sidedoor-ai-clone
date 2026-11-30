@@ -201,14 +201,22 @@ class GmailManager:
                     return True
                 return False
 
-            def _classify_snippet(snippet_text: str) -> str:
+            def _classify_snippet(snippet_text: str, sender_str: str = "") -> str:
                 s = snippet_text.lower()
+                sender_lower = sender_str.lower()
+                if any(k in sender_lower for k in ["mailer-daemon", "postmaster"]):
+                    return "bounce"
+                if any(k in s for k in [
+                    "delivery status notification", "failure", "undelivered", "mailer-daemon",
+                    "couldn't be delivered", "could not be delivered", "wasn't found", "was not found",
+                    "unknown to address", "address not found", "does not exist", "recipient rejected",
+                    "550 5.1.1", "550 5.4.1", "mailbox unavailable"
+                ]):
+                    return "bounce"
                 if any(k in s for k in ["out of office", "on leave", "automatic reply", "auto-reply", "away from", "vacation"]):
                     return "ooo"
                 if any(k in s for k in ["unsubscribe", "remove me", "not interested", "stop emailing", "leave me alone"]):
                     return "opt_out"
-                if any(k in s for k in ["delivery status notification", "failure", "undelivered", "mailer-daemon"]):
-                    return "bounce"
                 return "human_reply"
 
             # 2. Priority 1: Check via Gmail thread endpoint directly if thread_id is available
@@ -232,7 +240,7 @@ class GmailManager:
                             
                         # An incoming message exists in this thread!
                         snippet = m.get('snippet', '')
-                        classification = _classify_snippet(snippet)
+                        classification = _classify_snippet(snippet, sender)
                         print(f"[GmailManager] Verified reply in thread {thread_id} from {sender} ({classification}): {snippet[:80]}", flush=True)
                         return True, classification, snippet
                 except Exception as te:
@@ -257,7 +265,7 @@ class GmailManager:
                         continue
                         
                     snippet = msg_data.get('snippet', '')
-                    classification = _classify_snippet(snippet)
+                    classification = _classify_snippet(snippet, sender)
                     print(f"[GmailManager] Verified reply via search from {sender} ({classification}): {snippet[:80]}", flush=True)
                     return True, classification, snippet
                     
