@@ -1,4 +1,18 @@
 TARGET_REGIONS = {
+    "south_india": {
+        "name": "South India 🇮🇳 (Hyderabad, Bangalore, Chennai)",
+        "primary": ["Hyderabad", "Bangalore", "Chennai"],
+        "fallback": ["Bangalore", "Chennai", "Hyderabad"],
+        "country_tag": "India",
+        "banner": "Scouting early-stage AI/ML startups in {location}, South India 🇮🇳...\nTargeting personal founder inboxes strictly across Hyderabad, Bangalore & Chennai with zero-bounce deliverability validation."
+    },
+    "india": {
+        "name": "South India 🇮🇳 (Hyderabad, Bangalore, Chennai)",
+        "primary": ["Hyderabad", "Bangalore", "Chennai"],
+        "fallback": ["Bangalore", "Chennai", "Hyderabad"],
+        "country_tag": "India",
+        "banner": "Scouting early-stage AI/ML startups in {location}, South India 🇮🇳...\nTargeting personal founder inboxes strictly across Hyderabad, Bangalore & Chennai with zero-bounce deliverability validation."
+    },
     "netherlands": {
         "name": "Netherlands 🇳🇱",
         "primary": ["Amsterdam", "Eindhoven", "Utrecht", "Rotterdam"],
@@ -12,20 +26,13 @@ TARGET_REGIONS = {
         "fallback": ["Munich", "Dublin", "Zurich", "Paris"],
         "country_tag": "Europe",
         "banner": "Scouting early-stage AI/ML startups in {location}, Europe 🇪🇺...\nTargeting founder inboxes across European tech hubs with zero-bounce deliverability validation."
-    },
-    "india": {
-        "name": "India 🇮🇳",
-        "primary": ["Hyderabad", "Bangalore", "Chennai"],
-        "fallback": ["Pune", "Delhi NCR", "Mumbai"],
-        "country_tag": "India",
-        "banner": "Scouting early-stage AI/ML startups in {location}, India 🇮🇳...\nTargeting personal founder inboxes across Hyderabad, Bangalore & Chennai with zero-bounce deliverability validation."
     }
 }
-DEFAULT_REGION = "netherlands"
+DEFAULT_REGION = "south_india"
 
-PRIMARY_LOCATIONS = TARGET_REGIONS["netherlands"]["primary"]
-FALLBACK_LOCATIONS = TARGET_REGIONS["netherlands"]["fallback"]
-LOCATIONS_LIST = PRIMARY_LOCATIONS + FALLBACK_LOCATIONS
+PRIMARY_LOCATIONS = TARGET_REGIONS["south_india"]["primary"]
+FALLBACK_LOCATIONS = TARGET_REGIONS["south_india"]["fallback"]
+LOCATIONS_LIST = PRIMARY_LOCATIONS
 
 TECH_NICHES = [
     ("Generative AI & Autonomous Agents", "generative AI agents autonomous systems LLM RAG enterprise software"),
@@ -276,14 +283,14 @@ async def run_startup_pipeline(chat_id: str, context: ContextTypes.DEFAULT_TYPE,
         except Exception as ghe:
             print(f"[Pipeline] GitHub project integration warning: {ghe}", flush=True)
 
-        # Geographic Hub Selection: Netherlands (Amsterdam -> Eindhoven -> Utrecht -> Rotterdam) by default, or user preference
+        # Geographic Hub Selection: Strictly South India (Hyderabad -> Bangalore -> Chennai) by default
         user_reg_pref = (user.target_location if user and user.target_location else DEFAULT_REGION).lower().strip()
-        if "india" in user_reg_pref:
-            active_region_key = "india"
+        if "netherlands" in user_reg_pref:
+            active_region_key = "netherlands"
         elif "europe" in user_reg_pref:
             active_region_key = "europe"
         else:
-            active_region_key = "netherlands"
+            active_region_key = "south_india"
             
         region_info = TARGET_REGIONS[active_region_key]
         primary_locations = region_info["primary"]
@@ -905,22 +912,23 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
 
-    if ("india" in lower_t or "hyderabad" in lower_t or "bangalore" in lower_t) and not any(k in lower_t for k in ["http://", "https://", "@", "search"]):
+    if ("india" in lower_t or "hyderabad" in lower_t or "bangalore" in lower_t or "chennai" in lower_t or "south" in lower_t) and not any(k in lower_t for k in ["http://", "https://", "@", "search"]):
         db = SessionLocal()
         try:
             u = db.query(ActiveUser).filter(ActiveUser.chat_id == chat_id).first()
             if not u:
-                u = ActiveUser(chat_id=chat_id, target_location="india")
+                u = ActiveUser(chat_id=chat_id, target_location="south_india", is_active=1)
                 db.add(u)
             else:
-                u.target_location = "india"
+                u.target_location = "south_india"
+                u.is_active = 1
             db.commit()
         finally:
             db.close()
-        keyboard = [[InlineKeyboardButton("🔍 Scout India Startups Now", callback_data="search_now")]]
+        keyboard = [[InlineKeyboardButton("🔍 Scout South India Startups Now", callback_data="search_now")]]
         await update.message.reply_text(
-            "🌍 Target Region updated to **India 🇮🇳**!\n\n"
-            "Now targeting startups across Hyderabad, Bangalore & Chennai.",
+            "🌍 Target Region locked strictly to **South India 🇮🇳 (Hyderabad, Bangalore, Chennai)**!\n\n"
+            "Now targeting early-stage startups exclusively across Hyderabad, Bangalore & Chennai.",
             reply_markup=InlineKeyboardMarkup(keyboard),
             parse_mode="Markdown"
         )
@@ -1058,7 +1066,7 @@ async def button_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 user.target_location = selected_reg
             db.commit()
             
-            reg_meta = TARGET_REGIONS.get(selected_reg, TARGET_REGIONS["netherlands"])
+            reg_meta = TARGET_REGIONS.get(selected_reg, TARGET_REGIONS["south_india"])
             keyboard = [[InlineKeyboardButton(f"🔍 Scout {reg_meta['name']} Now", callback_data="search_now")]]
             await query.edit_message_text(
                 f"🌍 Target Region updated to **{reg_meta['name']}**!\n\n"
@@ -1272,18 +1280,19 @@ async def handle_target_command(update: Update, context: ContextTypes.DEFAULT_TY
         
         if args:
             choice = " ".join(args).strip().lower()
-            if "india" in choice:
-                new_reg = "india"
+            if "netherlands" in choice:
+                new_reg = "netherlands"
             elif "europe" in choice:
                 new_reg = "europe"
             else:
-                new_reg = "netherlands"
+                new_reg = "south_india"
                 
             if not user:
-                user = ActiveUser(chat_id=chat_id, target_location=new_reg)
+                user = ActiveUser(chat_id=chat_id, target_location=new_reg, is_active=1)
                 db.add(user)
             else:
                 user.target_location = new_reg
+                user.is_active = 1
             db.commit()
             
             reg_meta = TARGET_REGIONS[new_reg]
@@ -1297,14 +1306,14 @@ async def handle_target_command(update: Update, context: ContextTypes.DEFAULT_TY
             )
             return
             
-        curr_label = TARGET_REGIONS.get(current_loc, TARGET_REGIONS["netherlands"])["name"]
+        curr_label = TARGET_REGIONS.get(current_loc, TARGET_REGIONS["south_india"])["name"]
         keyboard = [
+            [
+                InlineKeyboardButton("🇮🇳 South India (Hyd / Blr / Chn)", callback_data="region_south_india"),
+            ],
             [
                 InlineKeyboardButton("🇳🇱 Netherlands", callback_data="region_netherlands"),
                 InlineKeyboardButton("🇪🇺 All Europe", callback_data="region_europe"),
-            ],
-            [
-                InlineKeyboardButton("🇮🇳 India", callback_data="region_india"),
             ]
         ]
         await update.message.reply_text(

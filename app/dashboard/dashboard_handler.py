@@ -1383,7 +1383,7 @@ def get_dashboard_html():
               <div class="kpi-icon-box hatch-pattern">&#x1F3E2;</div>
             </div>
             <div class="kpi-value" id="kpi-companies">235</div>
-            <div class="kpi-sub">India &amp; Netherlands ecosystems</div>
+            <div class="kpi-sub">South India (Hyd, Blr, Chn) &amp; Global</div>
           </div>
         </section>
 
@@ -1957,8 +1957,10 @@ def get_dashboard_html():
               <tr>
                 <td>Primary Geographic Markets</td>
                 <td>
-                  <strong>Netherlands 🇳🇱</strong> (Amsterdam, Eindhoven, Utrecht, Rotterdam)<br>
-                  <strong>India 🇮🇳</strong> (Hyderabad, Bangalore, Chennai)
+                  <span style="display:inline-block; width:8px; height:8px; background:var(--accent-orange); border-radius:50%; margin-right:6px;"></span>
+                  <strong>South India 🇮🇳 (Primary Locked)</strong>: Hyderabad, Bangalore, Chennai<br>
+                  <span style="display:inline-block; width:8px; height:8px; background:var(--border-line); border-radius:50%; margin-right:6px;"></span>
+                  <span style="color:var(--text-muted); font-size:12px;">Global Archived Records: Netherlands (Amsterdam)</span>
                 </td>
               </tr>
               <tr>
