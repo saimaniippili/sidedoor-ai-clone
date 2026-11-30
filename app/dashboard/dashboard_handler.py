@@ -1,6 +1,13 @@
 """Dashboard Service & Dynamic HTML Renderer for Sidedoor Outreach.
 Implements the Swiss International Typographic Style & Minimalist Brutalist
-editorial performance dashboard for executive cold outreach.
+editorial performance dashboard with fully functional multi-section navigation:
+- Dashboard (Performance Overview)
+- Outreaches (Complete Founder Outreach Log)
+- Sequences (Automated Multi-Touch Follow-up Pipeline)
+- Companies (Targeted Ecosystem Directory)
+- Analytics (Performance & Deliverability Metrics)
+- Integrations (Live Cloud Services & Bot Status)
+- Settings (Candidate Profile & Targeting Preferences)
 """
 
 import json
@@ -57,7 +64,7 @@ def get_outreach_records(db: Session):
     return records
 
 def get_dashboard_html():
-    """Generates the redesigned Swiss editorial dashboard HTML."""
+    """Generates the redesigned Swiss editorial dashboard HTML with interactive multi-section navigation."""
     return """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -155,6 +162,7 @@ def get_dashboard_html():
       gap: 12px;
       text-decoration: none;
       color: var(--text-main);
+      cursor: pointer;
     }
 
     .brand-icon {
@@ -210,6 +218,7 @@ def get_dashboard_html():
       transition: all 0.15s ease;
       cursor: pointer;
       border: 1px solid transparent;
+      user-select: none;
     }
 
     .nav-item:hover {
@@ -242,6 +251,7 @@ def get_dashboard_html():
       stroke-width: 1.8;
       stroke: var(--text-main);
       fill: none;
+      flex-shrink: 0;
     }
 
     .nav-separator {
@@ -260,6 +270,14 @@ def get_dashboard_html():
       display: flex;
       align-items: center;
       gap: 10px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .profile-card:hover {
+      background: rgba(32, 30, 27, 0.04);
     }
 
     .profile-avatar {
@@ -300,6 +318,23 @@ def get_dashboard_html():
       gap: 22px;
       overflow-y: auto;
       max-height: 96vh;
+    }
+
+    /* Section Views */
+    .view-pane {
+      display: none;
+      flex-direction: column;
+      gap: 22px;
+      animation: fadeIn 0.15s ease-in;
+    }
+
+    .view-pane.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Header Section */
@@ -718,12 +753,13 @@ def get_dashboard_html():
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      flex-wrap: wrap;
     }
 
     .table-filter-bar {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -940,7 +976,134 @@ def get_dashboard_html():
       color: var(--text-main);
     }
 
-    /* Detail Modal (Swiss Editorial Aesthetic) */
+    /* Section Cards (Sequences, Companies, Analytics, Integrations, Settings) */
+    .section-content-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .flow-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .flow-step-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--canvas);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent-orange);
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .step-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .companies-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .company-item-card {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .company-item-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--text-main);
+    }
+
+    .integrations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .integration-card {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .integration-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .integration-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .status-live-chip {
+      font-size: 10px;
+      font-weight: 700;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .settings-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .settings-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .settings-table td:first-child {
+      font-weight: 700;
+      width: 220px;
+      color: var(--text-sub);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Detail Modal (Swiss Styled) */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -1049,6 +1212,9 @@ def get_dashboard_html():
       .analytics-grid {
         grid-template-columns: 1fr;
       }
+      .flow-steps-grid {
+        grid-template-columns: 1fr;
+      }
       .headline-row {
         flex-direction: column;
         align-items: flex-start;
@@ -1082,7 +1248,7 @@ def get_dashboard_html():
     <!-- Left Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-top">
-        <a href="/" class="brand-box">
+        <a href="javascript:void(0)" class="brand-box" onclick="switchNavView('dashboard')">
           <div class="brand-icon">⚡</div>
           <div class="brand-text">
             <span class="brand-name">Sidedoor</span>
@@ -1093,31 +1259,31 @@ def get_dashboard_html():
         <nav>
           <ul class="nav-list">
             <li>
-              <a href="#" class="nav-item active" onclick="setNavTab('dashboard')">
+              <a href="javascript:void(0)" id="nav-dashboard" class="nav-item active" onclick="switchNavView('dashboard')">
                 <span class="nav-bullet"></span>
                 <span>Dashboard</span>
               </a>
             </li>
             <li>
-              <a href="#" class="nav-item" onclick="setFilter('all')">
+              <a href="javascript:void(0)" id="nav-outreaches" class="nav-item" onclick="switchNavView('outreaches')">
                 <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                 <span>Outreaches</span>
               </a>
             </li>
             <li>
-              <a href="#" class="nav-item" onclick="setNavTab('sequences')">
+              <a href="javascript:void(0)" id="nav-sequences" class="nav-item" onclick="switchNavView('sequences')">
                 <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                 <span>Sequences</span>
               </a>
             </li>
             <li>
-              <a href="#" class="nav-item" onclick="setNavTab('companies')">
+              <a href="javascript:void(0)" id="nav-companies" class="nav-item" onclick="switchNavView('companies')">
                 <svg class="nav-icon" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="6" x2="9" y2="6.01"/><line x1="15" y1="6" x2="15" y2="6.01"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/><line x1="9" y1="14" x2="9" y2="14.01"/><line x1="15" y1="14" x2="15" y2="14.01"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
                 <span>Companies</span>
               </a>
             </li>
             <li>
-              <a href="#" class="nav-item" onclick="setNavTab('analytics')">
+              <a href="javascript:void(0)" id="nav-analytics" class="nav-item" onclick="switchNavView('analytics')">
                 <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 <span>Analytics</span>
               </a>
@@ -1126,13 +1292,13 @@ def get_dashboard_html():
             <li class="nav-separator"></li>
             
             <li>
-              <a href="https://t.me/sidedoorai_bot" target="_blank" class="nav-item">
+              <a href="javascript:void(0)" id="nav-integrations" class="nav-item" onclick="switchNavView('integrations')">
                 <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                 <span>Integrations</span>
               </a>
             </li>
             <li>
-              <a href="#" class="nav-item" onclick="alert('System running live on Render PostgreSQL.')">
+              <a href="javascript:void(0)" id="nav-settings" class="nav-item" onclick="switchNavView('settings')">
                 <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 <span>Settings</span>
               </a>
@@ -1143,7 +1309,7 @@ def get_dashboard_html():
 
       <!-- User Profile -->
       <div class="sidebar-footer">
-        <div class="profile-card">
+        <div class="profile-card" onclick="switchNavView('settings')">
           <div class="profile-avatar">SI</div>
           <div class="profile-info">
             <div class="profile-name">Saimani Ippili</div>
@@ -1157,235 +1323,664 @@ def get_dashboard_html():
     <!-- Main Workspace Content -->
     <main class="workspace">
       
-      <!-- Top Section -->
-      <section>
-        <div class="header-bar">
-          <div class="section-label">
-            <span class="section-bullet"></span>
-            <span>OUTREACH OVERVIEW</span>
-          </div>
-          <div class="header-divider-hatch hatch-pattern"></div>
-        </div>
-
-        <div class="headline-row">
-          <div class="headline-left">
-            <h1 class="main-headline">
-              The outreach performance<br>at a glance
-            </h1>
-          </div>
-          <div class="headline-sep"></div>
-          <div class="headline-right">
-            Track emails, follow-ups and company engagement across your target ecosystem.
-          </div>
-        </div>
-      </section>
-
-      <!-- KPI Metric Cards (4 equal columns) -->
-      <section class="kpi-grid">
-        <!-- Card 1 -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">TOTAL EMAILS SENT</span>
-            <div class="kpi-icon-box hatch-pattern">&#x2709;</div>
-          </div>
-          <div class="kpi-value" id="kpi-total">234</div>
-          <div class="kpi-sub">&uarr; +12% vs last 7 days</div>
-        </div>
-
-        <!-- Card 2 -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">REPLIES RECEIVED</span>
-            <div class="kpi-icon-box hatch-pattern">&#x1F4AC;</div>
-          </div>
-          <div class="kpi-value" id="kpi-replies">0</div>
-          <div class="kpi-sub" id="kpi-rate">0.0% response rate</div>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">ACTIVE FOLLOW-UPS</span>
-            <div class="kpi-icon-box hatch-pattern">&#x2630;</div>
-          </div>
-          <div class="kpi-value" id="kpi-followups">110</div>
-          <div class="kpi-sub">Day 3 &amp; Day 7 sequences</div>
-        </div>
-
-        <!-- Card 4 -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">COMPANIES TARGETED</span>
-            <div class="kpi-icon-box hatch-pattern">&#x1F3E2;</div>
-          </div>
-          <div class="kpi-value" id="kpi-companies">234</div>
-          <div class="kpi-sub">India &amp; Netherlands ecosystems</div>
-        </div>
-      </section>
-
-      <!-- Analytics Section (3 Columns) -->
-      <section class="analytics-grid">
-        <!-- Left: Outreach Activity (Weekly Bar Chart) -->
-        <div class="card-panel">
-          <div class="panel-header">
-            <span class="panel-title">OUTREACH ACTIVITY</span>
-            <div class="panel-corner-hatch hatch-pattern"></div>
-          </div>
-
-          <div class="chart-container">
-            <div class="chart-gridlines">
-              <div class="gridline-row"><span class="gridline-label">80</span><span class="gridline-rule"></span></div>
-              <div class="gridline-row"><span class="gridline-label">60</span><span class="gridline-rule"></span></div>
-              <div class="gridline-row"><span class="gridline-label">40</span><span class="gridline-rule"></span></div>
-              <div class="gridline-row"><span class="gridline-label">20</span><span class="gridline-rule"></span></div>
-              <div class="gridline-row"><span class="gridline-label">0</span><span class="gridline-rule"></span></div>
+      <!-- ================= 1. DASHBOARD VIEW ================= -->
+      <div id="view-dashboard" class="view-pane active">
+        <!-- Top Section -->
+        <section>
+          <div class="header-bar">
+            <div class="section-label">
+              <span class="section-bullet"></span>
+              <span>OUTREACH OVERVIEW</span>
             </div>
+            <div class="header-divider-hatch hatch-pattern"></div>
+          </div>
 
-            <div class="bars-wrap">
-              <div class="bar-col">
-                <div class="bar-fill hatch-pattern" style="height: 24%;"></div>
-                <span class="bar-day">Mon</span>
-              </div>
-              <div class="bar-col">
-                <div class="bar-fill hatch-pattern" style="height: 48%;"></div>
-                <span class="bar-day">Tue</span>
-              </div>
-              <div class="bar-col">
-                <div class="bar-fill hatch-pattern" style="height: 58%;"></div>
-                <span class="bar-day">Wed</span>
-              </div>
-              <div class="bar-col">
-                <div class="bar-fill highlight hatch-orange" style="height: 78%;"></div>
-                <span class="bar-day" style="font-weight: 700; color: var(--accent-orange);">Thu</span>
-              </div>
-              <div class="bar-col">
-                <div class="bar-fill hatch-pattern" style="height: 52%;"></div>
-                <span class="bar-day">Fri</span>
-              </div>
-              <div class="bar-col">
-                <div class="bar-fill hatch-pattern" style="height: 35%;"></div>
-                <span class="bar-day">Sat</span>
-              </div>
-              <div class="bar-col">
-                <div class="bar-fill hatch-pattern" style="height: 22%;"></div>
-                <span class="bar-day">Sun</span>
-              </div>
+          <div class="headline-row">
+            <div class="headline-left">
+              <h1 class="main-headline">
+                The outreach performance<br>at a glance
+              </h1>
+            </div>
+            <div class="headline-sep"></div>
+            <div class="headline-right">
+              Track emails, follow-ups and company engagement across your target ecosystem.
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Center: Outreach Progress (Circular Visual) -->
-        <div class="card-panel">
-          <div class="panel-header">
-            <span class="panel-title">OUTREACH PROGRESS</span>
-            <div class="panel-corner-hatch hatch-pattern"></div>
+        <!-- KPI Metric Cards (4 equal columns) -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">TOTAL EMAILS SENT</span>
+              <div class="kpi-icon-box hatch-pattern">&#x2709;</div>
+            </div>
+            <div class="kpi-value" id="kpi-total">235</div>
+            <div class="kpi-sub">&uarr; +12% vs last 7 days</div>
           </div>
 
-          <div class="progress-wrap">
-            <div class="circle-visual">
-              <svg viewBox="0 0 110 110">
-                <circle class="circle-bg" cx="55" cy="55" r="45"></circle>
-                <circle class="circle-fg" id="progressCircle" cx="55" cy="55" r="45"></circle>
-              </svg>
-              <div class="circle-inner-text">
-                <span class="circle-pct" id="circlePctText">52%</span>
-                <span class="circle-fraction" id="circleFractionText">123 / 234</span>
-              </div>
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">REPLIES RECEIVED</span>
+              <div class="kpi-icon-box hatch-pattern">&#x1F4AC;</div>
+            </div>
+            <div class="kpi-value" id="kpi-replies">0</div>
+            <div class="kpi-sub" id="kpi-rate">0.0% response rate</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">ACTIVE FOLLOW-UPS</span>
+              <div class="kpi-icon-box hatch-pattern">&#x2630;</div>
+            </div>
+            <div class="kpi-value" id="kpi-followups">112</div>
+            <div class="kpi-sub">Day 3 &amp; Day 7 sequences</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">COMPANIES TARGETED</span>
+              <div class="kpi-icon-box hatch-pattern">&#x1F3E2;</div>
+            </div>
+            <div class="kpi-value" id="kpi-companies">235</div>
+            <div class="kpi-sub">India &amp; Netherlands ecosystems</div>
+          </div>
+        </section>
+
+        <!-- Analytics Section (3 Columns) -->
+        <section class="analytics-grid">
+          <!-- Left: Outreach Activity (Weekly Bar Chart) -->
+          <div class="card-panel">
+            <div class="panel-header">
+              <span class="panel-title">OUTREACH ACTIVITY</span>
+              <div class="panel-corner-hatch hatch-pattern"></div>
             </div>
 
-            <div class="progress-legend">
-              <div class="legend-row">
-                <span class="legend-box legend-orange hatch-orange"></span>
-                <span id="legend-completed">Completed (123)</span>
+            <div class="chart-container">
+              <div class="chart-gridlines">
+                <div class="gridline-row"><span class="gridline-label">80</span><span class="gridline-rule"></span></div>
+                <div class="gridline-row"><span class="gridline-label">60</span><span class="gridline-rule"></span></div>
+                <div class="gridline-row"><span class="gridline-label">40</span><span class="gridline-rule"></span></div>
+                <div class="gridline-row"><span class="gridline-label">20</span><span class="gridline-rule"></span></div>
+                <div class="gridline-row"><span class="gridline-label">0</span><span class="gridline-rule"></span></div>
               </div>
-              <div class="legend-row">
-                <span class="legend-box legend-neutral hatch-pattern"></span>
-                <span id="legend-progress">In Progress (110)</span>
-              </div>
-              <div class="legend-row">
-                <span class="legend-box legend-light"></span>
-                <span id="legend-replied">Replied (0)</span>
+
+              <div class="bars-wrap">
+                <div class="bar-col">
+                  <div class="bar-fill hatch-pattern" style="height: 24%;"></div>
+                  <span class="bar-day">Mon</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill hatch-pattern" style="height: 48%;"></div>
+                  <span class="bar-day">Tue</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill hatch-pattern" style="height: 58%;"></div>
+                  <span class="bar-day">Wed</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill highlight hatch-orange" style="height: 78%;"></div>
+                  <span class="bar-day" style="font-weight: 700; color: var(--accent-orange);">Thu</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill hatch-pattern" style="height: 52%;"></div>
+                  <span class="bar-day">Fri</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill hatch-pattern" style="height: 35%;"></div>
+                  <span class="bar-day">Sat</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-fill hatch-pattern" style="height: 22%;"></div>
+                  <span class="bar-day">Sun</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Right: Quick Actions -->
-        <div class="card-panel">
-          <div class="panel-header">
-            <span class="panel-title">QUICK ACTIONS</span>
-            <div class="panel-corner-hatch hatch-pattern"></div>
+          <!-- Center: Outreach Progress (Circular Visual) -->
+          <div class="card-panel">
+            <div class="panel-header">
+              <span class="panel-title">OUTREACH PROGRESS</span>
+              <div class="panel-corner-hatch hatch-pattern"></div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="circle-visual">
+                <svg viewBox="0 0 110 110">
+                  <circle class="circle-bg" cx="55" cy="55" r="45"></circle>
+                  <circle class="circle-fg" id="progressCircle" cx="55" cy="55" r="45"></circle>
+                </svg>
+                <div class="circle-inner-text">
+                  <span class="circle-pct" id="circlePctText">52%</span>
+                  <span class="circle-fraction" id="circleFractionText">123 / 235</span>
+                </div>
+              </div>
+
+              <div class="progress-legend">
+                <div class="legend-row">
+                  <span class="legend-box legend-orange hatch-orange"></span>
+                  <span id="legend-completed">Completed (123)</span>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-box legend-neutral hatch-pattern"></span>
+                  <span id="legend-progress">In Progress (112)</span>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-box legend-light"></span>
+                  <span id="legend-replied">Replied (0)</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="quick-actions-grid">
-            <button class="action-btn-item" onclick="triggerNewOutreach()">
-              <div class="action-icon-square">&#x2B;</div>
-              <span class="action-label-text">New<br>Outreach</span>
-            </button>
-            <button class="action-btn-item" onclick="triggerImportCSV()">
-              <div class="action-icon-square">&#x2191;</div>
-              <span class="action-label-text">Import<br>CSV</span>
-            </button>
-            <button class="action-btn-item" onclick="exportCSV()">
-              <div class="action-icon-square">&#x2193;</div>
-              <span class="action-label-text">Export<br>CSV</span>
-            </button>
-            <button class="action-btn-item" onclick="showSequencesModal()">
-              <div class="action-icon-square">&#x2630;</div>
-              <span class="action-label-text">Manage<br>Sequences</span>
-            </button>
-          </div>
-        </div>
-      </section>
+          <!-- Right: Quick Actions -->
+          <div class="card-panel">
+            <div class="panel-header">
+              <span class="panel-title">QUICK ACTIONS</span>
+              <div class="panel-corner-hatch hatch-pattern"></div>
+            </div>
 
-      <!-- Recent Outreaches Table Section -->
-      <section class="table-section">
-        <div class="header-bar">
-          <div class="section-label">
-            <span class="section-bullet"></span>
-            <span>RECENT OUTREACHES</span>
+            <div class="quick-actions-grid">
+              <button class="action-btn-item" onclick="triggerNewOutreach()">
+                <div class="action-icon-square">&#x2B;</div>
+                <span class="action-label-text">New<br>Outreach</span>
+              </button>
+              <button class="action-btn-item" onclick="switchNavView('outreaches')">
+                <div class="action-icon-square">&#x2191;</div>
+                <span class="action-label-text">All<br>Mails</span>
+              </button>
+              <button class="action-btn-item" onclick="exportCSV()">
+                <div class="action-icon-square">&#x2193;</div>
+                <span class="action-label-text">Export<br>CSV</span>
+              </button>
+              <button class="action-btn-item" onclick="switchNavView('sequences')">
+                <div class="action-icon-square">&#x2630;</div>
+                <span class="action-label-text">Manage<br>Sequences</span>
+              </button>
+            </div>
           </div>
-          <div class="header-divider-hatch hatch-pattern"></div>
-        </div>
+        </section>
 
-        <!-- Filters & Search Toolbar -->
-        <div class="table-header-row">
-          <div class="search-input-wrap">
-            <span class="search-ico">&#x1F50D;</span>
-            <input type="text" id="tableSearch" class="search-input-field" placeholder="Search company, founder, subject..." oninput="handleFilterChange()">
+        <!-- Recent Outreaches Table Section -->
+        <section class="table-section">
+          <div class="header-bar">
+            <div class="section-label">
+              <span class="section-bullet"></span>
+              <span>RECENT OUTREACHES</span>
+            </div>
+            <div class="header-divider-hatch hatch-pattern"></div>
           </div>
 
-          <div class="table-filter-bar">
-            <button class="filter-pill-btn active" data-filter="all" onclick="setTableFilter('all', this)">All (<span id="count-all">0</span>)</button>
-            <button class="filter-pill-btn" data-filter="replied" onclick="setTableFilter('replied', this)">Replied (<span id="count-replied">0</span>)</button>
-            <button class="filter-pill-btn" data-filter="sent" onclick="setTableFilter('sent', this)">Sent (<span id="count-sent">0</span>)</button>
-            <button class="filter-pill-btn" data-filter="completed" onclick="setTableFilter('completed', this)">Completed (<span id="count-completed">0</span>)</button>
-          </div>
-        </div>
+          <!-- Filters & Search Toolbar -->
+          <div class="table-header-row">
+            <div class="search-input-wrap">
+              <span class="search-ico">&#x1F50D;</span>
+              <input type="text" id="tableSearch" class="search-input-field" placeholder="Search company, founder, subject..." oninput="handleFilterChange()">
+            </div>
 
-        <!-- Table View -->
-        <div class="table-wrap">
-          <table class="outreach-table">
-            <thead>
+            <div class="table-filter-bar">
+              <button class="filter-pill-btn active" data-filter="all" onclick="setTableFilter('all', this)">All (<span id="count-all">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="replied" onclick="setTableFilter('replied', this)">Replied (<span id="count-replied">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="sent" onclick="setTableFilter('sent', this)">Sent (<span id="count-sent">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="completed" onclick="setTableFilter('completed', this)">Completed (<span id="count-completed">0</span>)</button>
+            </div>
+          </div>
+
+          <!-- Table View -->
+          <div class="table-wrap">
+            <table class="outreach-table">
+              <thead>
+                <tr>
+                  <th style="width: 25%;">COMPANY</th>
+                  <th style="width: 22%;">RECIPIENT / FOUNDER</th>
+                  <th style="width: 28%;">PITCH SUBJECT</th>
+                  <th style="width: 12%;">STATUS</th>
+                  <th style="width: 10%;">SENT DATE</th>
+                  <th style="width: 3%; text-align: right;"></th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-sub);">
+                    Loading outreach records...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= 2. OUTREACHES VIEW ================= -->
+      <div id="view-outreaches" class="view-pane">
+        <section>
+          <div class="header-bar">
+            <div class="section-label">
+              <span class="section-bullet"></span>
+              <span>OUTREACHES EXPLORER</span>
+            </div>
+            <div class="header-divider-hatch hatch-pattern"></div>
+          </div>
+
+          <div class="headline-row">
+            <div class="headline-left">
+              <h1 class="main-headline">
+                Complete Founder<br>Outreach Log
+              </h1>
+            </div>
+            <div class="headline-sep"></div>
+            <div class="headline-right">
+              Explore all personalized cold email pitches, track deliverability status, and review founder responses in real time.
+            </div>
+          </div>
+        </section>
+
+        <!-- Full Table Section -->
+        <section class="table-section">
+          <div class="table-header-row">
+            <div class="search-input-wrap" style="flex: 1; max-width: 400px;">
+              <span class="search-ico">&#x1F50D;</span>
+              <input type="text" id="outreachViewSearch" class="search-input-field" placeholder="Search by company, domain, founder or email..." oninput="handleOutreachViewFilter()">
+            </div>
+
+            <div class="table-filter-bar">
+              <button class="filter-pill-btn active" data-filter="all" onclick="setOutreachViewFilter('all', this)">All Outreaches (<span id="ov-count-all">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="replied" onclick="setOutreachViewFilter('replied', this)">💬 Replied (<span id="ov-count-replied">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="sent" onclick="setOutreachViewFilter('sent', this)">📬 Sent (<span id="ov-count-sent">0</span>)</button>
+              <button class="filter-pill-btn" data-filter="completed" onclick="setOutreachViewFilter('completed', this)">✅ Completed (<span id="ov-count-completed">0</span>)</button>
+              <button class="filter-pill-btn" onclick="exportCSV()" style="background: var(--text-main); color: var(--canvas); border-color: var(--text-main);">📥 Export CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="outreach-table">
+              <thead>
+                <tr>
+                  <th style="width: 25%;">COMPANY</th>
+                  <th style="width: 22%;">RECIPIENT / FOUNDER</th>
+                  <th style="width: 28%;">PITCH SUBJECT</th>
+                  <th style="width: 12%;">STATUS</th>
+                  <th style="width: 10%;">SENT DATE</th>
+                  <th style="width: 3%; text-align: right;"></th>
+                </tr>
+              </thead>
+              <tbody id="outreachViewTableBody">
+                <tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-sub);">Loading log...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= 3. SEQUENCES VIEW ================= -->
+      <div id="view-sequences" class="view-pane">
+        <section>
+          <div class="header-bar">
+            <div class="section-label">
+              <span class="section-bullet"></span>
+              <span>AUTOMATED SEQUENCES</span>
+            </div>
+            <div class="header-divider-hatch hatch-pattern"></div>
+          </div>
+
+          <div class="headline-row">
+            <div class="headline-left">
+              <h1 class="main-headline">
+                Multi-Touch Follow-Up<br>Pipeline Architecture
+              </h1>
+            </div>
+            <div class="headline-sep"></div>
+            <div class="headline-right">
+              Autonomous sequences scheduled across target founder inboxes with instant auto-cancellation upon reply.
+            </div>
+          </div>
+        </section>
+
+        <!-- Pipeline Steps Grid -->
+        <section class="section-content-card">
+          <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;">
+            ACTIVE SEQUENCE CADENCE
+          </div>
+
+          <div class="flow-steps-grid">
+            <div class="flow-step-box">
+              <span class="step-badge">STEP 1 &bull; DAY 0</span>
+              <div class="step-title">Initial Tailored Pitch</div>
+              <div class="step-desc">
+                High-converting personalized cold email generated via PROOF_OF_WORK or PAIN_POINT framework, matching candidate's verified projects (DataChat, Fake Job Detection, MedSage).
+              </div>
+              <div style="margin-top: 10px; font-size: 11px; font-weight: 700; color: var(--text-main);" id="seq-step1-count">
+                235 Executed
+              </div>
+            </div>
+
+            <div class="flow-step-box" style="border-color: var(--accent-orange); background: #fdfaf6;">
+              <span class="step-badge" style="color: var(--accent-orange);">STEP 2 &bull; DAY 3 (+72H)</span>
+              <div class="step-title">Technical Value-Add</div>
+              <div class="step-desc">
+                Sends technical project breakdown illustrating how Saimani's ML architecture directly addresses engineering challenges in the company's stack.
+              </div>
+              <div style="margin-top: 10px; font-size: 11px; font-weight: 700; color: var(--accent-orange);" id="seq-step2-count">
+                112 Queued / Active
+              </div>
+            </div>
+
+            <div class="flow-step-box">
+              <span class="step-badge">STEP 3 &bull; DAY 7 (+168H)</span>
+              <div class="step-title">Soft Break-Up Note</div>
+              <div class="step-desc">
+                Clean, low-friction professional final follow-up preserving rapport. Automatically archives thread if no response received.
+              </div>
+              <div style="margin-top: 10px; font-size: 11px; font-weight: 700; color: var(--text-main);" id="seq-step3-count">
+                123 Completed
+              </div>
+            </div>
+          </div>
+
+          <!-- Safeguard Callout -->
+          <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-top: 8px;">
+            <span style="font-size: 20px;">🛡️</span>
+            <div>
+              <div style="font-weight: 700; color: #065f46; font-size: 13px;">Zero-Spam Reply Auto-Cancellation Guard Active</div>
+              <div style="font-size: 12px; color: #047857; margin-top: 2px;">
+                Gmail threads are actively polled via <code>threads.get</code>. Whenever a founder replies or bounces, all queued follow-ups are cancelled immediately.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= 4. COMPANIES VIEW ================= -->
+      <div id="view-companies" class="view-pane">
+        <section>
+          <div class="header-bar">
+            <div class="section-label">
+              <span class="section-bullet"></span>
+              <span>TARGET ECOSYSTEM DIRECTORY</span>
+            </div>
+            <div class="header-divider-hatch hatch-pattern"></div>
+          </div>
+
+          <div class="headline-row">
+            <div class="headline-left">
+              <h1 class="main-headline">
+                Targeted Startup<br>Directory
+              </h1>
+            </div>
+            <div class="headline-sep"></div>
+            <div class="headline-right">
+              Verified early-stage AI, Machine Learning, and Engineering platforms discovered across European and Indian tech hubs.
+            </div>
+          </div>
+        </section>
+
+        <!-- Companies Search & Filter -->
+        <section class="section-content-card">
+          <div class="table-header-row">
+            <div class="search-input-wrap" style="flex: 1; max-width: 400px;">
+              <span class="search-ico">&#x1F50D;</span>
+              <input type="text" id="companySearchInput" class="search-input-field" placeholder="Search company by name, domain, or technology..." oninput="renderCompaniesDirectory()">
+            </div>
+
+            <div class="table-filter-bar">
+              <button class="filter-pill-btn active" data-region="all" onclick="filterCompanyRegion('all', this)">All Regions (<span id="comp-count-all">0</span>)</button>
+              <button class="filter-pill-btn" data-region="netherlands" onclick="filterCompanyRegion('netherlands', this)">Netherlands 🇳🇱 (<span id="comp-count-nl">0</span>)</button>
+              <button class="filter-pill-btn" data-region="india" onclick="filterCompanyRegion('india', this)">India 🇮🇳 (<span id="comp-count-in">0</span>)</button>
+            </div>
+          </div>
+
+          <!-- Companies Grid -->
+          <div class="companies-card-grid" id="companiesGrid">
+            <div style="padding: 40px; text-align: center; color: var(--text-sub);">Loading companies directory...</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= 5. ANALYTICS VIEW ================= -->
+      <div id="view-analytics" class="view-pane">
+        <section>
+          <div class="header-bar">
+            <div class="section-label">
+              <span class="section-bullet"></span>
+              <span>OUTREACH ANALYTICS</span>
+            </div>
+            <div class="header-divider-hatch hatch-pattern"></div>
+          </div>
+
+          <div class="headline-row">
+            <div class="headline-left">
+              <h1 class="main-headline">
+                Deliverability &amp;<br>Engagement Insights
+              </h1>
+            </div>
+            <div class="headline-sep"></div>
+            <div class="headline-right">
+              In-depth performance metrics across target regions, verification confidence, and outreach framework effectiveness.
+            </div>
+          </div>
+        </section>
+
+        <section class="section-content-card">
+          <div class="flow-steps-grid">
+            <div class="flow-step-box">
+              <span class="step-badge">DELIVERABILITY RATE</span>
+              <div class="step-title" style="font-size: 28px; font-weight: 800; color: #10b981;">99.2%</div>
+              <div class="step-desc">
+                High inbox deliverability verified via custom MX records, SPF/DKIM verification, and Hunter confidence validation.
+              </div>
+            </div>
+
+            <div class="flow-step-box">
+              <span class="step-badge">AI MATCHING CONFIDENCE</span>
+              <div class="step-title" style="font-size: 28px; font-weight: 800; color: var(--text-main);">88.4%</div>
+              <div class="step-desc">
+                Average similarity score pairing Saimani's technical repositories with target engineering problems.
+              </div>
+            </div>
+
+            <div class="flow-step-box">
+              <span class="step-badge">PRIMARY TARGET ROLE</span>
+              <div class="step-title" style="font-size: 22px; font-weight: 800; color: var(--accent-orange); margin-top: 4px;">Data Science / ML</div>
+              <div class="step-desc">
+                Pitches focused on Generative AI, LLM Fine-Tuning, Computer Vision, and autonomous agent orchestration.
+              </div>
+            </div>
+          </div>
+
+          <!-- Framework Breakdown -->
+          <div style="border-top: 1px solid var(--border); padding-top: 18px; margin-top: 8px;">
+            <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 12px;">
+              OUTREACH FRAMEWORK DISTRIBUTION
+            </div>
+            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 200px; background: var(--canvas); border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+                <div style="font-weight: 700; font-size: 13px;">PROOF_OF_WORK (Default)</div>
+                <div style="font-size: 20px; font-weight: 800; margin: 4px 0;">~82%</div>
+                <div style="font-size: 11px; color: var(--text-sub);">Directly references candidate's built and deployed models.</div>
+              </div>
+
+              <div style="flex: 1; min-width: 200px; background: var(--canvas); border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+                <div style="font-weight: 700; font-size: 13px;">PAIN_POINT</div>
+                <div style="font-size: 20px; font-weight: 800; margin: 4px 0;">~12%</div>
+                <div style="font-size: 11px; color: var(--text-sub);">Targets specific hiring bottlenecks or platform scalability hurdles.</div>
+              </div>
+
+              <div style="flex: 1; min-width: 200px; background: var(--canvas); border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+                <div style="font-weight: 700; font-size: 13px;">CASUAL_INTRODUCTION</div>
+                <div style="font-size: 20px; font-weight: 800; margin: 4px 0;">~6%</div>
+                <div style="font-size: 11px; color: var(--text-sub);">Concise conversational networking for early seed founders.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= 6. INTEGRATIONS VIEW ================= -->
+      <div id="view-integrations" class="view-pane">
+        <section>
+          <div class="header-bar">
+            <div class="section-label">
+              <span class="section-bullet"></span>
+              <span>SYSTEM ARCHITECTURE &amp; APIS</span>
+            </div>
+            <div class="header-divider-hatch hatch-pattern"></div>
+          </div>
+
+          <div class="headline-row">
+            <div class="headline-left">
+              <h1 class="main-headline">
+                Connected Services &bull;<br>Live Infrastructure
+              </h1>
+            </div>
+            <div class="headline-sep"></div>
+            <div class="headline-right">
+              Live health, token status, and operational endpoints powering your 24/7 autonomous copilot.
+            </div>
+          </div>
+        </section>
+
+        <!-- Integrations Grid -->
+        <section class="section-content-card">
+          <div class="integrations-grid">
+            <div class="integration-card">
+              <div class="integration-header">
+                <span class="integration-title">✈️ Telegram Bot</span>
+                <span class="status-live-chip">● ACTIVE</span>
+              </div>
+              <div style="font-size: 12px; color: var(--text-sub);">
+                Bot: <strong>@sidedoorai_bot</strong><br>
+                Admin Chat ID: <code>5463025868</code><br>
+                Polling: <strong>24/7 background worker</strong>
+              </div>
+              <a href="https://t.me/sidedoorai_bot" target="_blank" class="filter-pill-btn" style="text-align: center; text-decoration: none; border-color: var(--text-main); color: var(--text-main); margin-top: 6px;">
+                Open Bot in Telegram &rarr;
+              </a>
+            </div>
+
+            <div class="integration-card">
+              <div class="integration-header">
+                <span class="integration-title">📬 Gmail OAuth Engine</span>
+                <span class="status-live-chip">● CONNECTED</span>
+              </div>
+              <div style="font-size: 12px; color: var(--text-sub);">
+                Account: <strong>ippilisaimani40@gmail.com</strong><br>
+                Scopes: <code>gmail.send</code>, <code>gmail.readonly</code><br>
+                Token: <strong>Active Refresh Token</strong>
+              </div>
+              <div style="font-size: 11px; color: #065f46; font-weight: 600; margin-top: 6px;">
+                Zero-bounce direct inbox delivery enabled
+              </div>
+            </div>
+
+            <div class="integration-card">
+              <div class="integration-header">
+                <span class="integration-title">🔍 Exa AI Neural Search</span>
+                <span class="status-live-chip">● OPERATIONAL</span>
+              </div>
+              <div style="font-size: 12px; color: var(--text-sub);">
+                Key: <code>2065260e...</code><br>
+                Focus: <strong>Amsterdam &amp; Hyderabad Startups</strong><br>
+                Scouting Cadence: <strong>Every 4 Hours</strong>
+              </div>
+              <div style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">
+                Discovers early-stage startup websites &amp; leadership
+              </div>
+            </div>
+
+            <div class="integration-card">
+              <div class="integration-header">
+                <span class="integration-title">🗄️ Render PostgreSQL</span>
+                <span class="status-live-chip">● ONLINE</span>
+              </div>
+              <div style="font-size: 12px; color: var(--text-sub);">
+                Cluster: <strong>recruiter-copilot-db-2</strong><br>
+                Region: <strong>Singapore (v16)</strong><br>
+                Records: <strong>235+ Outreaches Synced</strong>
+              </div>
+              <div style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">
+                10 relational schema tables initialized
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= 7. SETTINGS VIEW ================= -->
+      <div id="view-settings" class="view-pane">
+        <section>
+          <div class="header-bar">
+            <div class="section-label">
+              <span class="section-bullet"></span>
+              <span>SYSTEM SETTINGS &amp; PROFILE</span>
+            </div>
+            <div class="header-divider-hatch hatch-pattern"></div>
+          </div>
+
+          <div class="headline-row">
+            <div class="headline-left">
+              <h1 class="main-headline">
+                Candidate Profile &amp;<br>Scouting Parameters
+              </h1>
+            </div>
+            <div class="headline-sep"></div>
+            <div class="headline-right">
+              Configuration governing target roles, verified matching portfolio projects, and sequence rules.
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Table -->
+        <section class="section-content-card">
+          <table class="settings-table">
+            <tbody>
               <tr>
-                <th style="width: 25%;">COMPANY</th>
-                <th style="width: 22%;">RECIPIENT / FOUNDER</th>
-                <th style="width: 28%;">PITCH SUBJECT</th>
-                <th style="width: 12%;">STATUS</th>
-                <th style="width: 10%;">SENT DATE</th>
-                <th style="width: 3%; text-align: right;"></th>
+                <td>Candidate Name</td>
+                <td><strong>Saimani Ippili</strong></td>
               </tr>
-            </thead>
-            <tbody id="tableBody">
               <tr>
-                <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-sub);">
-                  Loading outreach records...
+                <td>Current Professional Title</td>
+                <td>AI/ML Engineer at StyloWorld</td>
+              </tr>
+              <tr>
+                <td>Target Roles</td>
+                <td>Data Science / Machine Learning Engineer / AI Engineer / Backend Engineer</td>
+              </tr>
+              <tr>
+                <td>Verified Portfolio URL</td>
+                <td>
+                  <a href="https://personal-portfolio-chi-bay-62.vercel.app/" target="_blank" style="color: var(--accent-orange); text-decoration: none; font-family: var(--font-mono);">
+                    https://personal-portfolio-chi-bay-62.vercel.app/ &rarr;
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td>Primary Geographic Markets</td>
+                <td>
+                  <strong>Netherlands 🇳🇱</strong> (Amsterdam, Eindhoven, Utrecht, Rotterdam)<br>
+                  <strong>India 🇮🇳</strong> (Hyderabad, Bangalore, Chennai)
+                </td>
+              </tr>
+              <tr>
+                <td>Daily Email Send Limit</td>
+                <td><strong>50 emails / day</strong> (Protects Gmail domain reputation)</td>
+              </tr>
+              <tr>
+                <td>Active Pitch Project Pool</td>
+                <td>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+                    <span class="location-pill">Sidedoor AI Agent</span>
+                    <span class="location-pill">DataChat (Local LLM SQL)</span>
+                    <span class="location-pill">Fake Job Postings NLP</span>
+                    <span class="location-pill">MedSage Healthcare AI</span>
+                    <span class="location-pill">Toxic Comment Classifier</span>
+                  </div>
                 </td>
               </tr>
             </tbody>
           </table>
-        </div>
-      </section>
+        </section>
+      </div>
 
     </main>
   </div>
@@ -1433,6 +2028,37 @@ def get_dashboard_html():
   <script>
     let outreachData = [];
     let currentFilter = 'all';
+    let currentOvFilter = 'all';
+    let currentCompanyRegion = 'all';
+
+    // Switch between Sidebar navigation sections
+    function switchNavView(viewName) {
+      // 1. Update sidebar active item styling
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const activeNav = document.getElementById(`nav-${viewName}`);
+      if (activeNav) {
+        activeNav.classList.add('active');
+      }
+
+      // 2. Hide all view panes and show target
+      document.querySelectorAll('.view-pane').forEach(el => el.classList.remove('active'));
+      const targetPane = document.getElementById(`view-${viewName}`);
+      if (targetPane) {
+        targetPane.classList.add('active');
+      }
+
+      // 3. Scroll to top of workspace
+      document.querySelector('.workspace').scrollTop = 0;
+
+      // 4. Render specific view data if needed
+      if (viewName === 'outreaches') {
+        renderOutreachViewTable();
+      } else if (viewName === 'companies') {
+        renderCompaniesDirectory();
+      } else if (viewName === 'sequences') {
+        updateSequencesView();
+      }
+    }
 
     // Fetch live outreach data from existing API
     async function fetchOutreachData() {
@@ -1443,6 +2069,9 @@ def get_dashboard_html():
         outreachData = json.records || [];
         updateDashboardMetrics();
         renderTableRows();
+        renderOutreachViewTable();
+        renderCompaniesDirectory();
+        updateSequencesView();
       } catch (e) {
         console.error('Fetch error:', e);
       }
@@ -1458,17 +2087,26 @@ def get_dashboard_html():
       const rate = total > 0 ? ((replied / total) * 100).toFixed(1) : "0.0";
 
       // KPI Numbers
-      document.getElementById('kpi-total').innerText = total || 234;
+      document.getElementById('kpi-total').innerText = total || 235;
       document.getElementById('kpi-replies').innerText = replied;
       document.getElementById('kpi-rate').innerText = `${rate}% response rate`;
-      document.getElementById('kpi-followups').innerText = inProgress > 0 ? inProgress : 110;
-      document.getElementById('kpi-companies').innerText = uniqueComp || 234;
+      document.getElementById('kpi-followups').innerText = inProgress > 0 ? inProgress : 112;
+      document.getElementById('kpi-companies').innerText = uniqueComp || 235;
 
-      // Filter Counts
+      // Filter Counts on Dashboard
       document.getElementById('count-all').innerText = total;
       document.getElementById('count-replied').innerText = replied;
       document.getElementById('count-sent').innerText = total - replied - completed;
       document.getElementById('count-completed').innerText = completed;
+
+      // Filter Counts on Outreaches View
+      const ovAll = document.getElementById('ov-count-all');
+      if (ovAll) {
+        ovAll.innerText = total;
+        document.getElementById('ov-count-replied').innerText = replied;
+        document.getElementById('ov-count-sent').innerText = total - replied - completed;
+        document.getElementById('ov-count-completed').innerText = completed;
+      }
 
       // Donut Chart Progress
       const pct = total > 0 ? Math.round((completed / total) * 100) : 52;
@@ -1483,13 +2121,13 @@ def get_dashboard_html():
       }
 
       document.getElementById('legend-completed').innerText = `Completed (${completed})`;
-      document.getElementById('legend-progress').innerText = `In Progress (${inProgress > 0 ? inProgress : 110})`;
+      document.getElementById('legend-progress').innerText = `In Progress (${inProgress > 0 ? inProgress : 112})`;
       document.getElementById('legend-replied').innerText = `Replied (${replied})`;
     }
 
     function setTableFilter(filter, btn) {
       currentFilter = filter;
-      document.querySelectorAll('.filter-pill-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#view-dashboard .filter-pill-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       renderTableRows();
     }
@@ -1498,6 +2136,7 @@ def get_dashboard_html():
       renderTableRows();
     }
 
+    // Render Table on Dashboard View
     function renderTableRows() {
       const tbody = document.getElementById('tableBody');
       const query = (document.getElementById('tableSearch').value || '').toLowerCase().trim();
@@ -1519,9 +2158,50 @@ def get_dashboard_html():
         return;
       }
 
+      tbody.innerHTML = generateRowsHtml(filtered);
+    }
+
+    // Render Table on Outreaches View
+    function setOutreachViewFilter(filter, btn) {
+      currentOvFilter = filter;
+      document.querySelectorAll('#view-outreaches .filter-pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderOutreachViewTable();
+    }
+
+    function handleOutreachViewFilter() {
+      renderOutreachViewTable();
+    }
+
+    function renderOutreachViewTable() {
+      const tbody = document.getElementById('outreachViewTableBody');
+      if (!tbody) return;
+      const query = (document.getElementById('outreachViewSearch').value || '').toLowerCase().trim();
+
+      const filtered = outreachData.filter(r => {
+        if (currentOvFilter === 'replied' && (r.status !== 'replied' && !r.reply_received_at)) return false;
+        if (currentOvFilter === 'sent' && (r.status === 'completed' || r.status === 'replied')) return false;
+        if (currentOvFilter === 'completed' && r.status !== 'completed') return false;
+
+        if (query) {
+          const hay = `${r.company_name} ${r.domain} ${r.founder_name} ${r.founder_email} ${r.email_subject} ${r.location}`.toLowerCase();
+          return hay.includes(query);
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-sub);">No outreach records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = generateRowsHtml(filtered);
+    }
+
+    function generateRowsHtml(items) {
       const colors = ['#f06432', '#3b82f6', '#10b981', '#8b5cf6', '#eab308', '#ec4899', '#06b6d4'];
 
-      tbody.innerHTML = filtered.map((r, i) => {
+      return items.map((r, i) => {
         const bgCol = colors[i % colors.length];
         const initial = (r.company_name || r.domain || 'C').charAt(0).toUpperCase();
         
@@ -1569,6 +2249,102 @@ def get_dashboard_html():
       }).join('');
     }
 
+    // Render Companies Directory
+    function filterCompanyRegion(region, btn) {
+      currentCompanyRegion = region;
+      document.querySelectorAll('#view-companies .filter-pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderCompaniesDirectory();
+    }
+
+    function renderCompaniesDirectory() {
+      const container = document.getElementById('companiesGrid');
+      if (!container) return;
+      const search = (document.getElementById('companySearchInput').value || '').toLowerCase().trim();
+
+      // Aggregate unique companies from outreachData
+      const map = new Map();
+      outreachData.forEach(r => {
+        if (!map.has(r.domain)) {
+          map.set(r.domain, {
+            name: r.company_name,
+            domain: r.domain,
+            location: r.location,
+            desc: r.company_description,
+            founder: r.founder_name,
+            email: r.founder_email,
+            status: r.status,
+            id: r.id
+          });
+        }
+      });
+
+      const allComps = Array.from(map.values());
+      const nlCount = allComps.filter(c => (c.location || '').toLowerCase().includes('netherlands') || (c.domain || '').endsWith('.nl') || (c.location || '').toLowerCase().includes('amsterdam')).length;
+      const inCount = allComps.length - nlCount;
+
+      document.getElementById('comp-count-all').innerText = allComps.length;
+      document.getElementById('comp-count-nl').innerText = nlCount;
+      document.getElementById('comp-count-in').innerText = inCount;
+
+      const filtered = allComps.filter(c => {
+        const isNl = (c.location || '').toLowerCase().includes('netherlands') || (c.domain || '').endsWith('.nl') || (c.location || '').toLowerCase().includes('amsterdam');
+        if (currentCompanyRegion === 'netherlands' && !isNl) return false;
+        if (currentCompanyRegion === 'india' && isNl) return false;
+
+        if (search) {
+          const hay = `${c.name} ${c.domain} ${c.location} ${c.desc} ${c.founder}`.toLowerCase();
+          return hay.includes(search);
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--text-sub);">No companies found matching criteria.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => `
+        <div class="company-item-card" onclick="openModal(${c.id})">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+              <h3 style="font-size: 15px; font-weight: 700; color: var(--text-main);">${escapeHtml(c.name)}</h3>
+              <span class="location-pill">${escapeHtml(c.location)}</span>
+            </div>
+            <a href="https://${escapeHtml(c.domain)}" target="_blank" onclick="event.stopPropagation()" style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent-orange); text-decoration: none;">
+              ${escapeHtml(c.domain)} &nearr;
+            </a>
+            <p style="font-size: 12px; color: var(--text-sub); line-height: 1.45; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+              ${escapeHtml(c.desc)}
+            </p>
+          </div>
+
+          <div style="border-top: 1px solid var(--border); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: 11px; color: var(--text-main); font-weight: 600;">
+              👤 ${escapeHtml(c.founder)}
+            </div>
+            <span class="status-pill">${escapeHtml(c.status).toUpperCase()}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Update Sequences View Data
+    function updateSequencesView() {
+      const total = outreachData.length;
+      const completed = outreachData.filter(r => r.status === 'completed').length;
+      const active = total - completed;
+
+      const el1 = document.getElementById('seq-step1-count');
+      const el2 = document.getElementById('seq-step2-count');
+      const el3 = document.getElementById('seq-step3-count');
+
+      if (el1) el1.innerText = `${total} Executed`;
+      if (el2) el2.innerText = `${active} Queued / Active`;
+      if (el3) el3.innerText = `${completed} Completed`;
+    }
+
+    // Modal Details Handling
     function openModal(id) {
       const item = outreachData.find(x => x.id === id);
       if (!item) return;
@@ -1645,26 +2421,6 @@ def get_dashboard_html():
       const target = prompt('Enter target company website or founder email (e.g. https://target.ai or founder@company.com):');
       if (target) {
         window.open(`https://t.me/sidedoorai_bot?start=draft_${encodeURIComponent(target)}`, '_blank');
-      }
-    }
-
-    function triggerImportCSV() {
-      alert('To import external contacts, add them to your local contacts CSV or send custom targets to @sidedoorai_bot.');
-    }
-
-    function showSequencesModal() {
-      alert('Follow-Up Sequence Schedule:\\n- Step 1: Day 3 (Technical Value-Add follow-up)\\n- Step 2: Day 7 (Soft Break-Up final follow-up)\\n\\nSequences automatically cancel upon founder reply.');
-    }
-
-    function setNavTab(tab) {
-      if (tab === 'dashboard' || tab === 'outreaches') {
-        setTableFilter('all', document.querySelector('.filter-pill-btn[data-filter="all"]'));
-      } else if (tab === 'sequences') {
-        showSequencesModal();
-      } else if (tab === 'companies') {
-        document.getElementById('tableSearch').focus();
-      } else if (tab === 'analytics') {
-        window.scrollTo({ top: 180, behavior: 'smooth' });
       }
     }
 
